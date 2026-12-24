@@ -89,10 +89,6 @@ h1 { font-size: clamp(1.5rem, 7.6vw, 1.95rem); text-align: center; }
 .cena { position: relative; margin: 16px auto 0; width: min(100%, 360px); }
 .cena > svg { display: block; width: 100%; height: auto; }
 .cena .guia { --g: 38%; position: absolute; left: 31%; bottom: 2%; }
-/* Início: o chef fica ao lado do forno, e o balão aponta para ele */
-.cena.lado > svg { width: 72%; margin-left: auto; }
-.cena.lado .guia { --g: 39%; left: 0; bottom: 0; }
-.inicio .balao.baixo::after { left: 20%; }
 .fogo { transform-origin: 50% 100%; transform-box: fill-box; animation: fogo 1.1s ease-in-out infinite alternate; }
 .fogo.b { animation-duration: .8s; }
 @keyframes fogo { from { transform: scale(1, .88) } to { transform: scale(.95, 1.06) } }
@@ -213,20 +209,26 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 6px; }
       dica: 'Alguém da família que está em São Paulo.',
       fala: 'Molho no ponto! Você está cada vez mais perto de mim.' },
     { palavra: 'PIZZA', pose: 8,
-      charada: 'Tenho porta e ninguém mora em mim. Hoje estou frio, mas sem mim sua massa nunca vira pizza.',
-      dica: 'Volte para a cozinha.',
-      fala: 'Queijo garantido! Esta é a última charada, chef.' }
+      charada: 'Em cima de mim, a louça toma banho. Dentro de mim, as panelas descansam e a última palavra se esconde.',
+      dica: 'Abra o balcão da pia e procure lá dentro.',
+      fala: 'Queijo garantido! Falta só uma palavra, chef.' }
   ];
+  /* Depois das quatro palavras: leva ao lugar do presente */
+  var PISTA = {
+    fala: 'Parabéns, Gui! Você completou todas as pistas e montou a pizza!',
+    charada: 'Tenho porta e ninguém mora em mim. Hoje estou frio, mas sem mim sua massa nunca vira pizza. Abra e encontre seu tesouro.',
+    dica: 'Volte para a cozinha. Onde a pizza assa?'
+  };
   var ERROS = [
     'Hum, essa não está na minha receita. Tente outra vez!',
     'Ainda não, chef. Leia a charada com calma, eu espero.',
     'Não foi dessa vez, mas eu confio em você!'
   ];
   var POSES_ERRO = [11, 12, 7], POSE_VAZIO = 1, POSE_DICA = 6;
-  var FINAL = ETAPAS.length + 1;
+  var FINAL = ETAPAS.length + 2;
   var CHAVE = 'caca-ao-tesouro';
 
-  /* ---------- Progresso: 0 = início, 1 a 4 = etapas, 5 = final ---------- */
+  /* ---------- Progresso: 0 = início, 1 a 4 = etapas, 5 = pista final, 6 = final ---------- */
   function ler() {
     try {
       var s = JSON.parse(localStorage.getItem(CHAVE));
@@ -310,9 +312,9 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 6px; }
   document.getElementById('toldo').innerHTML = toldo();
 
   function telaInicio() {
-    tela.innerHTML = '<div class="entra centro inicio"><h1 class="placa">Caça ao tesouro</h1>' +
+    tela.innerHTML = '<div class="entra centro"><h1 class="placa">Caça ao tesouro</h1>' +
       '<p class="balao baixo">Gui, eu era seu ajudante de cozinha, mas me perdi. Me encontre antes que a pizza fique sem chef!</p>' +
-      '<div class="cena lado">' + forno() + guia(13) + '</div>' +
+      '<div class="cena">' + forno() + guia(13) + '</div>' +
       '<button type="button" class="forte comecar">Começar</button></div>';
     tela.querySelector('.comecar').onclick = function () { ir(1); };
   }
@@ -359,6 +361,23 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 6px; }
     };
   }
 
+  function telaPista(anima) {
+    tela.innerHTML = '<div class="entra"><div class="fala">' + guia(2) + '<p class="balao lado">' + PISTA.fala + '</p></div>' +
+      '<section class="cardapio"><div class="topo"><div><h1>Pista final</h1><p>Falta só assar!</p></div>' + pizza(4, anima) + '</div>' + RAMO +
+      '<p class="charada">' + PISTA.charada + '</p>' +
+      '<div aria-live="polite"><p class="dica" id="dica" hidden></p></div>' +
+      '<div class="botoes"><button type="button" class="forte" id="achei">Encontrei!</button><button type="button" id="ver-dica" aria-controls="dica">Dica</button></div></section></div>';
+    var dica = tela.querySelector('#dica'), btDica = tela.querySelector('#ver-dica');
+    function mostrarDica() {
+      dica.textContent = estado.dica ? PISTA.dica : '';
+      dica.hidden = !estado.dica;
+      btDica.setAttribute('aria-expanded', String(estado.dica));
+    }
+    mostrarDica();
+    btDica.onclick = function () { estado.dica = !estado.dica; salvar(); mostrarDica(); };
+    tela.querySelector('#achei').onclick = function () { ir(FINAL); };
+  }
+
   function telaFinal() {
     tela.innerHTML = '<div class="entra final centro"><h1 class="placa">Tesouro encontrado!</h1>' +
       '<p class="balao baixo">Você me achou! Seu curso de pizza está liberado, chef. A primeira pizza é nossa. Feliz Natal!</p>' +
@@ -377,6 +396,7 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 6px; }
     neve.innerHTML = '';
     if (estado.tela === 0) telaInicio();
     else if (estado.tela === FINAL) telaFinal();
+    else if (estado.tela > ETAPAS.length) telaPista(anima);
     else telaEtapa(estado.tela, anima);
     btReiniciar.hidden = estado.tela === 0;
   }
