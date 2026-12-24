@@ -89,6 +89,10 @@ h1 { font-size: clamp(1.5rem, 7.6vw, 1.95rem); text-align: center; }
 .cena { position: relative; margin: 16px auto 0; width: min(100%, 360px); }
 .cena > svg { display: block; width: 100%; height: auto; }
 .cena .guia { --g: 38%; position: absolute; left: 31%; bottom: 2%; }
+/* Início: o chef fica ao lado do forno, e o balão aponta para ele */
+.cena.lado > svg { width: 72%; margin-left: auto; }
+.cena.lado .guia { --g: 39%; left: 0; bottom: 0; }
+.inicio .balao.baixo::after { left: 20%; }
 .fogo { transform-origin: 50% 100%; transform-box: fill-box; animation: fogo 1.1s ease-in-out infinite alternate; }
 .fogo.b { animation-duration: .8s; }
 @keyframes fogo { from { transform: scale(1, .88) } to { transform: scale(.95, 1.06) } }
@@ -306,9 +310,9 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 6px; }
   document.getElementById('toldo').innerHTML = toldo();
 
   function telaInicio() {
-    tela.innerHTML = '<div class="entra centro"><h1 class="placa">Caça ao tesouro</h1>' +
+    tela.innerHTML = '<div class="entra centro inicio"><h1 class="placa">Caça ao tesouro</h1>' +
       '<p class="balao baixo">Gui, eu era seu ajudante de cozinha, mas me perdi. Me encontre antes que a pizza fique sem chef!</p>' +
-      '<div class="cena">' + forno() + guia(13) + '</div>' +
+      '<div class="cena lado">' + forno() + guia(13) + '</div>' +
       '<button type="button" class="forte comecar">Começar</button></div>';
     tela.querySelector('.comecar').onclick = function () { ir(1); };
   }
